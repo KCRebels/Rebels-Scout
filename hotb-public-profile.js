@@ -125,7 +125,11 @@
      const verified=document.createElement('span');verified.className='verified-date';
      const date=new Date(rec.date+'T12:00:00');
      verified.textContent=(slug==='brooklyn-gering'&&rec.source==='Rebels Scout'&&rec.date==='2026-08-01')?'Recorded Aug 2026':(rec.date&&!Number.isNaN(date.valueOf())?'Recorded '+date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'Recorded in HotB');
-     tile.append(title,value,verified);grid.appendChild(tile);
+     tile.append(title,value,verified);
+     if(typeof rec.event==='string'&&rec.event.trim()){
+      const event=document.createElement('span');event.className='verified-date';event.style.display='block';event.style.overflowWrap='anywhere';event.textContent=rec.event;tile.appendChild(event);
+     }
+     grid.appendChild(tile);
     }
     athleticArticle.appendChild(grid);
    }else{
