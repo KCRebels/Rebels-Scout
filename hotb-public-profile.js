@@ -4,6 +4,7 @@
 (async function(){
  const slug=location.pathname.split('/').filter(Boolean)[0];
  if(!slug||!document.querySelector('.page'))return;
+ const profileId=slug==='matti-hardy'?'mattingly-hardy':slug;
  const root='https://firestore.googleapis.com/v1/projects/hotb-kc-rebels/databases/(default)/documents/recruitingProfiles/';
  const decode=v=>{
   if(v==null)return null;
@@ -32,7 +33,7 @@
   }
  };
  try{
-  const response=await fetch(root+encodeURIComponent(slug),{cache:'no-store'});
+  const response=await fetch(root+encodeURIComponent(profileId),{cache:'no-store'});
   if(!response.ok)throw Error('HotB public profile not ready ('+response.status+')');
   const documentJson=await response.json();
   const d=Object.fromEntries(Object.entries(documentJson.fields||{}).map(([k,v])=>[k,decode(v)]));
@@ -109,6 +110,8 @@
    const names=Object.keys(bests).filter(type=>Number.isFinite(bests[type]?.value));
    const old=athleticArticle.querySelector('.measurements');
    const oldNote=athleticArticle.querySelector('.source-line');
+   // Keep Matti’s verified Scout measurements until HotB publishes replacements.
+   if(slug==='matti-hardy'&&old&&!names.length)return;
    if(old)old.remove();
    if(oldNote)oldNote.remove();
    const existing=athleticArticle.querySelector('[data-hotb-sync-note]');if(existing)existing.remove();
