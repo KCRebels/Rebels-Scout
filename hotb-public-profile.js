@@ -22,6 +22,48 @@
  const athleticArticle=Array.from(document.querySelectorAll('article')).find(a=>a.querySelector('h2')?.textContent?.trim()==='Current Athletic Bests');
  const hittingBlock=Array.from(document.querySelectorAll('.sport-block')).find(b=>b.querySelector('.sport-title h3')?.textContent?.trim()==='Hitting');
  const note=document.querySelector('.data-note');
+ const whole=n=>Number.isInteger(n)&&n>=0?String(n):'—';
+ const values={};
+ const result=(key)=>hittingBlock?.querySelector('[data-result="'+key+'"] strong');
+ const setResult=(key,value)=>{const target=result(key);if(target)target.textContent=value??'—';};
+ const setApproach=(first,two)=>{
+  const target=result('aba');
+  if(target)target.replaceChildren('1P '+(first??'—'),document.createElement('br'),'2K '+(two??'—'));
+ };
+ const cards=(entries,counts=false)=>'<div class="scout-guide-cards'+(counts?' scout-guide-counts':'')+'">'+entries.map(([label,value])=>'<div><b>'+value+'</b><span>'+label+'</span></div>').join('')+'</div>';
+ function openGuide(kind){
+  const labels={aba:['AT-BAT APPROACH','ABA'],hhb:['CONTACT QUALITY','HHB'],ipa:['IMPACT PLATE APPEARANCE','IPA']};
+  const [subtitle,title]=labels[kind];
+  let body;
+  if(kind==='aba'){
+   const f=values.abaFirstBreakdown,t=values.abaTwoBreakdown;
+   const breakdown=(label,data)=>'<h3>'+label+'</h3>'+cards(['GOOD','MINOR','POOR'].map(key=>[key,whole(data?.[key])]),true);
+   body='<p>ABA measures how well a hitter executes the right approach in two situations. 1P evaluates the first-pitch decision against the hitting plan and pitch location. 2K evaluates how the hitter adjusts to protect the plate and compete with two strikes.</p>'+
+    cards([['1ST PITCH APPROACH',labeled(values.abaFirstPct)??'—'],['2-STRIKE APPROACH',labeled(values.abaTwoPct)??'—']])+
+    breakdown('1st Pitch Approach',f)+breakdown('2-Strike Approach',t)+
+    '<p class="scout-guide-note">1P: '+whole(f?.n)+' scored first pitches · 2K: '+whole(t?.n)+' plate appearances that reached two strikes. Good = full credit · Minor = half credit · Poor = zero.</p>';
+  }else if(kind==='hhb'){
+   const h=values.hhbBreakdown;
+   body=cards([['HHB%',labeled(values.hhbPct)??'—'],['WEAK%',labeled(h?.weakPct)??'—'],['AVG ON HHB',avg(h?.avgOnHhb)??'—'],['AVG ON WEAK',avg(h?.avgOnWeak)??'—']])+
+    '<p class="scout-guide-note">'+(h?'Calculated from this player’s published HotB game data.':'The full contact breakdown has not been published by HotB yet.')+'</p>';
+  }else{
+   body='<p>IPA measures how often a slap hitter creates an impactful plate appearance.</p>'+
+    cards([['IPA%',labeled(values.ipaPct)??'—'],['IMPACTFUL PA',whole(values.IPA)+' / '+whole(values.PA)]])+
+    '<h3>Formula</h3><p>Impactful plate appearances ÷ total plate appearances × 100</p>'+
+    '<h3>An impactful PA includes</h3><ul><li>Reaching base on a hit, walk, hit-by-pitch, error or fielder’s choice</li><li>Producing or advancing a run through an RBI or RBA</li><li>A successful sacrifice</li><li>Seeing eight or more pitches</li></ul>';
+  }
+  const dialog=document.createElement('dialog');
+  dialog.className='scout-guide';
+  dialog.setAttribute('aria-labelledby','scout-guide-title');
+  dialog.innerHTML='<header class="scout-guide-header"><div><small>'+subtitle+'</small><h2 id="scout-guide-title">'+title+'</h2></div><form method="dialog"><button autofocus>Close</button></form></header>'+body;
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.addEventListener('click',event=>{if(event.target===dialog){const box=dialog.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)dialog.close();}});
+  document.body.appendChild(dialog);
+  dialog.showModal();
+ }
+ for(const button of hittingBlock?.querySelectorAll('[data-scout-guide]')??[]){
+  button.addEventListener('click',()=>openGuide(button.dataset.scoutGuide));
+ }
  const historical=()=>{
   const existing=document.querySelector('.performance-head .live-status');
   if(existing)existing.textContent='Historical snapshot — not synchronized';
@@ -40,48 +82,24 @@
   if(d.source!=='HotB'||d.status!=='published'||typeof d.playerName!=='string'||!d.playerName.trim())throw Error('Public profile not validated');
   const when=documentJson.updateTime?new Date(documentJson.updateTime):null;
   const stamp=when&&!Number.isNaN(when.valueOf())?when.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'recently';
-  const stat=(key,value)=>{if(value===null)return;const el=hittingBlock?.querySelector('[data-metric="'+key+'"] strong');if(el)el.textContent=value};
   if(Number.isFinite(d.PA)&&d.PA>0){
-   const pa=hittingBlock?.querySelector('[data-hit="PA"]');if(pa)pa.textContent=String(d.PA);
-   stat('decision',labeled(d.decisionPct));
-   stat('hhb',labeled(d.hhbPct));
-   const aba=hittingBlock?.querySelector('[data-metric="aba"]');
-   if(aba){
-    const first=labeled(d.abaFirstPct),two=labeled(d.abaTwoPct);
-    if(first!==null||two!==null){
-     const strong=aba.querySelector('strong');
-     if(strong){strong.textContent='';const span=document.createElement('span');span.style.fontSize='.7em';span.append(document.createTextNode('1P '+(first||'—')),document.createElement('br'),document.createTextNode('2K '+(two||'—')));strong.appendChild(span)}
-    }else{
-     const label=aba.querySelector('span');if(label)label.textContent='ABA (Historical)';
-    }
-   }
-   for(const [key,formatted] of [['AVG',avg(d.AVG)],['OBP',avg(d.OBP)],['K%',labeled(d.kPct)]]){
-    const tile=Array.from(hittingBlock?.querySelectorAll('.scout-hit-tile')||[]).find(e=>e.querySelector('span')?.textContent?.trim()===key);
-    if(tile?.querySelector('strong')&&formatted!==null)tile.querySelector('strong').textContent=formatted;
-   }
+   Object.assign(values,d);
+   const pa=hittingBlock?.querySelector('[data-hit="PA"]');if(pa)pa.textContent=whole(d.PA);
+   setResult('pa',whole(d.PA));
+   setResult('avg',avg(d.AVG));
+   setResult('obp',avg(d.OBP));
+   setApproach(labeled(d.abaFirstPct),labeled(d.abaTwoPct));
+   setResult('hits',whole(d.H));
+   setResult('rbi',whole(d.RBI));
+   setResult('hhb',labeled(d.hhbPct));
+   setResult('ipa',labeled(d.ipaPct));
+   setResult('contact',labeled(d.contactPct));
+   setResult('k/bb',whole(d.K)==='—'||whole(d.BB)==='—'?'—':whole(d.K)+'/'+whole(d.BB));
    const status=document.querySelector('.performance-head .live-status');if(status)status.textContent='HotB published · '+stamp;
    const asof=document.querySelector('.performance-head .asof');if(asof)asof.childNodes.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)n.textContent='';});
    const asofDate=d.statsAsOf?new Date(d.statsAsOf):null;
    const gameThrough=asofDate&&!Number.isNaN(asofDate.valueOf())?' · Games through '+asofDate.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
    if(note)note.textContent='HotB verified public hitting totals · '+d.season+gameThrough+' · published '+stamp+'. Scrimmages excluded.';
-   // Intercept historical pitch-breakdown popups; use only the matching HotB
-   // published breakdown or a clear current-total message.
-   for(const key of ['decision','aba','hhb']){
-    const tile=hittingBlock?.querySelector('[data-metric="'+key+'"]');if(!tile)continue;
-    const details=()=>{
-     const pct=n=>labeled(n)||'Not available';
-     if(key==='decision'){
-      const b=d.decisionBreakdown;return b?'Decision Quality '+pct(d.decisionPct)+' · '+b.attempts+' scored decisions\\nGood '+b.GOOD+' · Minor '+b.MINOR+' · Poor '+b.POOR+' · Not scored '+b.NOT_SCORED:'Decision Quality '+pct(d.decisionPct)+' · No detailed HotB breakdown published';
-     }
-     if(key==='aba'){
-      const b1=d.abaFirstBreakdown,b2=d.abaTwoBreakdown;
-      return 'First-pitch ABA '+pct(d.abaFirstPct)+(b1?' · '+b1.n+' scored ('+b1.GOOD+' good, '+b1.MINOR+' minor, '+b1.POOR+' poor)':'')+'\\nTwo-strike ABA '+pct(d.abaTwoPct)+(b2?' · '+b2.n+' scored ('+b2.GOOD+' good, '+b2.MINOR+' minor, '+b2.POOR+' poor)':'');
-     }
-     return 'Hard-hit-ball percentage '+pct(d.hhbPct)+' · Calculated by HotB for the published season.';
-    };
-    tile.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();alert(details());},true);
-    tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopImmediatePropagation();alert(details())}},true);
-   }
   }else{
    const status=document.querySelector('.performance-head .live-status');if(status)status.textContent='Historical snapshot — no current HotB game statistics';
    if(note)note.textContent='Historical hitting figures; no current-season aggregate has yet been published by HotB.';

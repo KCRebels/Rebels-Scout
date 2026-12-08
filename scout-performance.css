@@ -1,0 +1,25 @@
+.scout-hitting-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scout-hitting-grid .scout-result{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:102px;margin:0;padding:10px 5px;border:2px solid #111;border-radius:11px;background:#fff;color:#111827;font:inherit;text-align:center}
+.scout-result[data-scout-guide]{border-color:#c71920;cursor:pointer}
+.scout-result[data-scout-guide]:focus-visible{outline:3px solid #111;outline-offset:2px}
+.scout-result > span{font-size:clamp(12px,2.6vw,16px);line-height:1.08;font-weight:900}
+.scout-result strong{display:block;font-size:clamp(20px,5.7vw,30px);line-height:1;font-weight:950}
+.scout-result[data-result="aba"] strong{font-size:clamp(14px,3.5vw,20px);line-height:1.25}
+.sport-block .stats.pitching .stat{background:#fff!important;color:#111827!important;border:2px solid #111!important}
+.sport-block .stats.pitching .stat :is(span,strong){color:#111827!important}
+.scout-guide{box-sizing:border-box;width:min(calc(100% - 24px),520px);max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:14px;padding:clamp(14px,4vw,24px);background:#111318;color:#fff;font:inherit}
+.scout-guide::backdrop{background:#000a}
+.scout-guide-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.scout-guide-header small{letter-spacing:2px;color:#ddd;font-weight:800}
+.scout-guide-header h2{margin:3px 0 0;font-size:26px;color:inherit}
+.scout-guide-header button{border:0;border-radius:8px;background:#fff;color:#111;padding:9px 13px;cursor:pointer;font:inherit;font-weight:800}
+.scout-guide h3{margin:16px 0 5px;font-size:15px;color:inherit}
+.scout-guide p,.scout-guide li{line-height:1.4}
+.scout-guide-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.scout-guide-counts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scout-guide-cards div{padding:12px 4px;border-radius:12px;background:#f2f3f4;color:#111;text-align:center}
+.scout-guide-cards b,.scout-guide-cards span{display:block}
+.scout-guide-cards b{font-size:26px;line-height:1}
+.scout-guide-cards span{font-size:11px;font-weight:900;margin-top:7px}
+.scout-guide-note{font-size:12px;color:#ddd}
+@media(max-width:420px){.scout-hitting-grid{gap:7px}.scout-hitting-grid .scout-result{min-height:90px}}

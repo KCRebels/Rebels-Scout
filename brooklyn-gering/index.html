@@ -82,6 +82,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 *,*::before,*::after{box-sizing:border-box}
 img,video,iframe{max-width:100%}
 </style>
+<link rel="stylesheet" href="/scout-performance.css?v=20261208-nine-tiles">
 </head>
 <body>
   <header class="top"><div class="shell scout-brand"><a href="/" aria-label="Rebels Scout home" class="scout-logo-home"><img src="/rebels-scout-logo-2026.png" alt="Rebels Scout logo"></a><div><div class="scout-title">REBELS SCOUT</div><div class="scout-tagline">Performance in Perspective</div></div></div></header>
@@ -137,17 +138,16 @@ img,video,iframe{max-width:100%}
         </div>
         <div class="sport-block">
           <div class="sport-title"><h3>Hitting</h3><span>HotB · <span data-hit="PA">22</span> PA</span></div>
-          <div class="scout-hit-grid" aria-label="Hitting performance">
-            <div class="scout-hit-column">
-              <div class="scout-hit-tile scout-hit-red" role="button" tabindex="0" aria-haspopup="dialog" data-metric="decision"><span style="font-size:18px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important">Decision%</span><strong data-hit="DECISION">82%</strong></div>
-              <div class="scout-hit-tile scout-hit-red" role="button" tabindex="0" aria-haspopup="dialog" data-metric="aba" aria-label="ABA: first pitch 80%, two-strike 83%. Open details"><span style="font-size:20px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important">ABA</span><strong data-hit="ABA"><span style="font-size:.7em">1P 80%<br>2K 83%</span></strong></div>
-              <div class="scout-hit-tile scout-hit-red" role="button" tabindex="0" aria-haspopup="dialog" data-metric="hhb"><span style="font-size:20px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important">HHB</span><strong data-hit="HHB">43%</strong></div>
-            </div>
-            <div class="scout-hit-column">
-              <div class="scout-hit-tile scout-hit-dark"><span style="font-size:20px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important">AVG</span><strong data-hit="AVG">.300</strong></div>
-              <div class="scout-hit-tile scout-hit-dark"><span style="font-size:20px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important">OBP</span><strong data-hit="OBP">.364</strong></div>
-              <div class="scout-hit-tile scout-hit-dark"><span style="font-size:20px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important">K%</span><strong data-hit="K%">27%</strong></div>
-            </div>
+          <div class="scout-hitting-grid" aria-label="Hitting performance">
+            <div class="scout-result" data-result="pa"><span>PA</span><strong>22</strong></div>
+            <div class="scout-result" data-result="avg"><span>AVG</span><strong>.300</strong></div>
+            <div class="scout-result" data-result="obp"><span>OBP</span><strong>.364</strong></div>
+            <button class="scout-result" data-result="aba" type="button" data-scout-guide="aba" aria-haspopup="dialog"><span>ABA</span><strong>1P 80%<br>2K 83%</strong></button>
+            <div class="scout-result" data-result="hits"><span>Hits</span><strong>—</strong></div>
+            <div class="scout-result" data-result="rbi"><span>RBI</span><strong>—</strong></div>
+            <button class="scout-result" data-result="hhb" type="button" data-scout-guide="hhb" aria-haspopup="dialog"><span>HHB%</span><strong>43%</strong></button>
+            <div class="scout-result" data-result="contact"><span>Contact</span><strong>—</strong></div>
+            <div class="scout-result" data-result="k/bb"><span>K/BB</span><strong>—</strong></div>
           </div>
         </div>
       </article>
@@ -224,6 +224,6 @@ img,video,iframe{max-width:100%}
 })();
 
   </script>
-<script defer src="/hotb-public-profile.js?v=20261123-all-scout-pitching-v4"></script>
+<script defer src="/hotb-public-profile.js?v=20261208-nine-tiles"></script>
 </body>
 </html>
